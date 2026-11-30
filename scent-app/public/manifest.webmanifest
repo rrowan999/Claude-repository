@@ -1,0 +1,9 @@
+{
+  "name": "Sillage — fragrance companion",
+  "short_name": "Sillage",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF5EC",
+  "theme_color": "#FAF5EC",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
