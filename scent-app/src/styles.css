@@ -180,3 +180,11 @@ p { margin: 0; line-height: 1.5; }
 .tabbar button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; font-size: 11px; color: var(--ink-2); font-weight: 500; }
 .tabbar svg { width: 24px; height: 24px; }
 .tabbar button.active { color: var(--orange); }
+
+/* swipe navigation */
+.content { touch-action: pan-y; }
+.slide-left { animation: slide-from-right 0.25s ease-out; }
+.slide-right { animation: slide-from-left 0.25s ease-out; }
+@keyframes slide-from-right { from { transform: translateX(40px); opacity: 0; } }
+@keyframes slide-from-left { from { transform: translateX(-40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .slide-left, .slide-right { animation: none; } }

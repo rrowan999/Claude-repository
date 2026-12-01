@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "./store";
 import { getWeather, type Weather } from "./weather";
 import Today from "./views/Today";
@@ -38,9 +38,48 @@ export default function App() {
 
   useEffect(refreshWeather, [refreshWeather]);
 
+  // Swipe left → next tab, swipe right → previous tab.
+  const touch = useRef<{ x: number; y: number; t: number } | null>(null);
+  const [dir, setDir] = useState<"left" | "right" | null>(null);
+
+  const go = (step: 1 | -1) => {
+    const i = TABS.findIndex((t) => t.id === tab) + step;
+    if (i < 0 || i >= TABS.length) return;
+    setDir(step === 1 ? "left" : "right");
+    setTab(TABS[i].id);
+    window.scrollTo({ top: 0 });
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const el = e.target as HTMLElement;
+    // Don't hijack swipes on things that scroll sideways, form fields, or the edit sheet.
+    if (el.closest(".chips.scroll, input, textarea, .sheet-backdrop")) {
+      touch.current = null;
+      return;
+    }
+    const p = e.touches[0];
+    touch.current = { x: p.clientX, y: p.clientY, t: Date.now() };
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const p = e.changedTouches[0];
+    const dx = p.clientX - start.x;
+    const dy = p.clientY - start.y;
+    const quick = Date.now() - start.t < 600;
+    if (quick && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+  };
+
   return (
     <div className="app">
-      <main className="content">
+      <main
+        key={tab}
+        className={`content ${dir ? `slide-${dir}` : ""}`}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         {tab === "today" && <Today store={store} weather={weather} weatherErr={weatherErr} goTo={setTab} />}
         {tab === "collection" && <Collection store={store} />}
         {tab === "journal" && <Journal store={store} />}
@@ -49,7 +88,7 @@ export default function App() {
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? "active" : ""} onClick={() => setTab(t.id)}>
+          <button key={t.id} className={tab === t.id ? "active" : ""} onClick={() => { setDir(null); setTab(t.id); }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d={t.icon} />
             </svg>
